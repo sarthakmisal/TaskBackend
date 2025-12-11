@@ -45,8 +45,17 @@ exports.login = async (req, res) => {
         const isMatch = await bcrypt.compare(password, user.password);
         if (!isMatch) return res.status(401).json({ message: "Invalid credentials" });
 
-        const token = jwt.sign({ id: user._id, role: user.role }, JWT_SECRET, { expiresIn: "1d" });
-        const refreshToken = jwt.sign({ id: user._id }, JWT_REFRESH_SECRET, { expiresIn: "7d" });
+        const token = jwt.sign(
+            { id: user._id, role: user.role },
+            JWT_SECRET,
+            { expiresIn: "1d" }
+        );
+
+        const refreshToken = jwt.sign(
+            { id: user._id },
+            JWT_REFRESH_SECRET,
+            { expiresIn: "7d" }
+        );
 
         user.refreshToken = refreshToken;
         await user.save();
@@ -54,7 +63,14 @@ exports.login = async (req, res) => {
         res.status(200).json({
             message: "Login success",
             token,
-            refreshToken
+            refreshToken,
+            user: {
+                id: user._id,
+                name: user.name,
+                email: user.email,
+                role: user.role,
+                team: user.team
+            }
         });
 
     } catch (err) {
@@ -62,3 +78,4 @@ exports.login = async (req, res) => {
         res.status(500).json({ message: "Internal server error" });
     }
 };
+
